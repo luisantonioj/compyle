@@ -1,6 +1,7 @@
 import { useAppStore } from '../../store/appStore';
 import { TODAY_KEY } from '../../lib/seed';
 import { removeTask, upsertTask, upsertTaskType } from './taskRepository';
+import { toStoredTask } from './taskInstance';
 import type { DataSetter } from '../actionTypes';
 import type { Task, TaskType, UserData } from '../../types';
 
@@ -17,10 +18,7 @@ export function useTaskActions({ data, fs, activeUid, setActiveData, onComplete 
 
   const reorderTasks = (dateKey: string, reorderedTasks: Task[]) => {
     const realTasks = reorderedTasks.filter((t: any) => !t._virtual);
-    const ordered = realTasks.map((t, i) => {
-      const { _virtual, _originKey, _occurrenceKey, ...cleanTask } = t as any;
-      return { ...cleanTask, sort_order: i };
-    });
+    const ordered = realTasks.map((t, i) => ({ ...toStoredTask(t), sort_order: i }));
     if (fs) {
       ordered.forEach((t) => void upsertTask(activeUid, t, dateKey));
     } else {
@@ -43,8 +41,7 @@ export function useTaskActions({ data, fs, activeUid, setActiveData, onComplete 
     }
     if (!taskToMove) return;
 
-    const { _virtual, _originKey, _occurrenceKey, ...cleanTask } = taskToMove as any;
-    const task = cleanTask as Task;
+    const task = toStoredTask(taskToMove);
 
     if (actualSource === destDate) {
       const currentTasks = [...(data.tasks[destDate] ?? [])];
@@ -90,6 +87,13 @@ export function useTaskActions({ data, fs, activeUid, setActiveData, onComplete 
     const existed = dayTasks.find((t) => t.id === task.id);
 
     let finalTask = { ...task };
+    // The form may hold one occurrence of a repeating task, whose `done` belongs to
+    // that date only. Completion state always comes from the stored task.
+    const stored = existed ?? (data.tasks[oldDateKey ?? dateKey] ?? []).find((t) => t.id === task.id);
+    if (stored) {
+      finalTask.done = stored.done;
+      finalTask.completedDates = stored.completedDates;
+    }
     if (existed && !isDateChanged) {
       finalTask.sort_order = task.sort_order !== undefined ? task.sort_order : existed.sort_order;
     } else {

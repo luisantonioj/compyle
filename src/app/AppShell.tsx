@@ -95,7 +95,7 @@ export function AppShell({ user }: { user: import('firebase/auth').User | null }
   const habitHandlers = useHabitActions({ data, fs, activeUid, setActiveData, onComplete: maybe });
   const moneyHandlers = useMoneyActions({ data, fs, activeUid, setActiveData, onComplete: maybe });
   const linkHandlers = useLinkActions({ data, fs, activeUid, setActiveData });
-  const noteHandlers = useNoteActions({ fs, activeUid, setActiveData });
+  const noteHandlers = useNoteActions({ data, fs, activeUid, setActiveData });
   const profileHandlers = useProfileActions({ user, fs, onPushEnabled: () => setPushEnabled(true) });
   const viewedNavigationUid = isPartner
     ? (store.partnerProfile.uid || store.meProfile.partnerId)

@@ -41,7 +41,7 @@ export function HabitManager({ data, onClose, onSaveHabit, onSaveCategory, onDel
     }
     const activeHabit = habits.find((habit) => habit.id === active.id);
     if (!activeHabit) return;
-    const destinationId = overHabit?.categoryId ?? (groups.some((group) => `category:${group.id}` === over.id) ? String(over).replace('category:', '') : activeHabit.categoryId);
+    const destinationId = overHabit?.categoryId ?? (groups.some((group) => `category:${group.id}` === over.id) ? String(over.id).replace('category:', '') : activeHabit.categoryId);
     const moved = habits.map((habit) => habit.id === activeHabit.id ? { ...habit, categoryId: destinationId === 'uncategorized' ? undefined : destinationId } : habit);
     const oldIndex = moved.findIndex((habit) => habit.id === activeHabit.id);
     const newIndex = overHabit ? moved.findIndex((habit) => habit.id === overHabit.id) : oldIndex;

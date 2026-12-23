@@ -53,4 +53,21 @@ describe('TaskForm', () => {
       '2026-06-23',
     );
   });
+
+  it('keeps completion history and other stored fields when editing a repeating task', () => {
+    const onSave = vi.fn();
+    const occurrence = {
+      id: 't1', title: 'Water plants', emoji: '📌', time: null, done: true, recurrence: 'daily' as const,
+      completedDates: ['2026-06-24'], sort_order: 3, created_at: 123,
+      _virtual: true, _originKey: '2026-06-23', _occurrenceKey: '2026-06-24',
+    };
+    render(<TaskForm task={occurrence} dateKey="2026-06-23" onSave={onSave} onClose={vi.fn()} />);
+
+    fireEvent.change(screen.getByPlaceholderText("What's the task?"), { target: { value: 'Water the plants' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+
+    const saved = onSave.mock.calls[0][0];
+    expect(saved).toMatchObject({ title: 'Water the plants', completedDates: ['2026-06-24'], sort_order: 3, created_at: 123 });
+    expect(Object.keys(saved).filter((key) => key.startsWith('_'))).toEqual([]);
+  });
 });
