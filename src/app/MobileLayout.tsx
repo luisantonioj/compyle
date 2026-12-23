@@ -111,7 +111,7 @@ export function MobileLayout({
               ? { type: 'note' }
               : { type: fabAction as 'habit' | 'tx' | 'link-category' }
           )}
-          title={fabAction === 'task' ? 'New task' : fabAction === 'habit' ? 'New tracker' : fabAction === 'note' ? 'New note' : 'Log spend'}
+          title={fabAction === 'task' ? 'New task' : fabAction === 'habit' ? 'New tracker' : fabAction === 'note' ? 'New note' : fabAction === 'link-category' ? 'New link category' : 'Log entry'}
         >
           {Icons.plus({ stroke: 'var(--cream)' })}
         </button>

@@ -2142,15 +2142,6 @@ input, textarea, select {
 .auth-btn-google:hover { background: var(--cream-deep); }
 .auth-btn-google:disabled { opacity: 0.5; cursor: not-allowed; }
 
-.auth-credit {
-  margin-top: 28px;
-  color: var(--ink-faint);
-  font-size: 9px;
-  letter-spacing: 0.14em;
-  text-align: center;
-  text-transform: uppercase;
-}
-
 .auth-loading {
   position: fixed;
   inset: 0;

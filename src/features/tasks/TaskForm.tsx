@@ -101,9 +101,6 @@ export function TaskForm({ task, dateKey, taskTypes = [], onSave, onSaveTaskType
             <input type="time" className="field-input" value={time} onChange={(e) => setTime(e.target.value)}/>
           </Field>
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12, color: 'var(--ink-mute)' }}>
-          {time ? `Reminder set for ${time}` : 'No reminder set'}
-        </div>
       </div>
       <FormFoot
         onSave={handleSave} onCancel={onClose}
