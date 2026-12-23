@@ -73,9 +73,7 @@ export function HabitManager({ data, onClose, onSaveHabit, onSaveCategory, onDel
       </div>
       <FormFoot onSave={onClose} onCancel={onClose} saveLabel="Done" />
       {deleteTarget && createPortal((
-        <>
-          <div className="sheet-backdrop habit-delete-confirm-backdrop" style={{ zIndex: 10000, pointerEvents: 'auto' }} onClick={() => setDeleteTarget(null)} />
-          <div className="form-sheet habit-delete-confirm-sheet" style={{ zIndex: 10001, pointerEvents: 'auto' }}>
+        <FormSheet className="habit-delete-confirm-sheet" onClose={() => setDeleteTarget(null)}>
           <FormHead kicker="Confirm deletion" title="Delete this" accent={deleteTarget.type} onClose={() => setDeleteTarget(null)} />
           <div className="form-body">
             <p className="habit-delete-confirm-copy">Are you sure you want to delete <strong>{deleteTarget.name}</strong>? This cannot be undone.</p>
@@ -85,8 +83,7 @@ export function HabitManager({ data, onClose, onSaveHabit, onSaveCategory, onDel
             onSave={() => { if (deleteTarget.type === 'tracker') onDeleteHabit(deleteTarget.id); else onDeleteCategory(deleteTarget.id); setDeleteTarget(null); }}
             saveLabel="Delete"
           />
-          </div>
-        </>
+        </FormSheet>
       ), document.body)}
   </FormSheet>, document.body);
 }

@@ -75,8 +75,9 @@ export function WebLayout({
             )}
             {tab === 'cal' && (
               <WebPlanScreen
-                data={data} isPartner={isPartner}
+                data={data}
                 onEdit={store.setEditing} onCheckTask={taskHandlers.checkTask}
+                onSaveTask={taskHandlers.saveTask}
                 onReorderTasks={taskHandlers.reorderTasks}
                 onMoveTask={taskHandlers.moveTask}
               />

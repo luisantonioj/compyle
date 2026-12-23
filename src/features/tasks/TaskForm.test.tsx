@@ -33,7 +33,7 @@ describe('TaskForm', () => {
     );
 
     fireEvent.change(screen.getByPlaceholderText("What's the task?"), { target: { value: 'Buy groceries' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Custom' }));
+    fireEvent.click(screen.getByRole('button', { name: 'New type' }));
     fireEvent.click(screen.getByRole('button', { name: 'Use 🛒' }));
     fireEvent.change(screen.getByPlaceholderText('e.g. Errand'), { target: { value: 'Errand' } });
     fireEvent.click(screen.getByRole('button', { name: 'Save type' }));
