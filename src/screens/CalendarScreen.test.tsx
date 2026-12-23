@@ -9,7 +9,6 @@ describe('CalendarScreen mobile task list', () => {
       <CalendarScreen
         data={SEED_LUIS}
         viewMode="me"
-        isPartner={false}
         profileInitial="L"
         onProfile={vi.fn()}
         onCheck={vi.fn()}
@@ -19,7 +18,7 @@ describe('CalendarScreen mobile task list', () => {
       />,
     );
 
-    const taskRows = container.querySelectorAll<HTMLElement>('.task-item');
+    const taskRows = container.querySelectorAll<HTMLElement>('.task-row');
     expect(taskRows.length).toBeGreaterThan(0);
     taskRows.forEach((row) => expect(row.style.touchAction).toBe('auto'));
   });
@@ -29,7 +28,6 @@ describe('CalendarScreen mobile task list', () => {
       <CalendarScreen
         data={SEED_LUIS}
         viewMode="me"
-        isPartner={false}
         profileInitial="L"
         defaultView="month"
         onProfile={vi.fn()}
@@ -40,7 +38,7 @@ describe('CalendarScreen mobile task list', () => {
       />,
     );
 
-    const calDays = container.querySelectorAll<HTMLElement>('.cal-day');
+    const calDays = container.querySelectorAll<HTMLElement>('.mcal-day');
     expect(calDays.length).toBeGreaterThanOrEqual(28);
   });
 });

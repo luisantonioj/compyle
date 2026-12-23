@@ -57,28 +57,25 @@ export function TaskForm({ task, dateKey, taskTypes = [], onSave, onSaveTaskType
   };
 
   return (
-    <FormSheet onClose={onClose}>
-      <FormHead kicker={editing ? 'Edit task' : 'New task'} title={editing ? 'Update' : 'Add'} accent="task" onClose={onClose}/>
+    <FormSheet onClose={onClose} className="ui">
+      <FormHead title={editing ? 'Edit task' : 'New task'} onClose={onClose}/>
       <div className="form-body">
         <Field label="Title">
           <input className="field-input" autoFocus value={title} onChange={(e) => setTitle(e.target.value)} placeholder="What's the task?"/>
         </Field>
-        <Field label="Description (optional)">
-          <textarea ref={descRef} className="field-input" value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Add a note or details..." rows={1} style={{ resize: 'none', overflow: 'hidden', lineHeight: 1.5 }}/>
-        </Field>
-        <Field label="Type">
-          <TaskTypePicker
-            value={selectedType.id}
-            customTypes={taskTypes}
-            onChange={setSelectedType}
-            onCreate={onSaveTaskType}
-          />
-        </Field>
+        <div className="field-row">
+          <Field label="Date">
+            <input type="date" className="field-input" value={date} onChange={(e) => setDate(e.target.value)}/>
+          </Field>
+          <Field label="Time (optional)">
+            <input type="time" className="field-input" value={time} onChange={(e) => setTime(e.target.value)}/>
+          </Field>
+        </div>
         <div className="field-row">
           <Field label="Repeat">
             <select className="field-input" value={recurrence ?? ''}
               onChange={(e) => { setRecurrence(e.target.value || null); if (!e.target.value) setRecurrenceEnd(null); }}>
-              <option value="">None</option>
+              <option value="">Does not repeat</option>
               <option value="daily">Daily</option>
               <option value="weekly">Weekly</option>
               <option value="monthly">Monthly</option>
@@ -93,14 +90,17 @@ export function TaskForm({ task, dateKey, taskTypes = [], onSave, onSaveTaskType
             </Field>
           )}
         </div>
-        <div className="field-row">
-          <Field label="Date">
-            <input type="date" className="field-input" value={date} onChange={(e) => setDate(e.target.value)}/>
-          </Field>
-          <Field label="Time (optional)">
-            <input type="time" className="field-input" value={time} onChange={(e) => setTime(e.target.value)}/>
-          </Field>
-        </div>
+        <Field label="Type">
+          <TaskTypePicker
+            value={selectedType.id}
+            customTypes={taskTypes}
+            onChange={setSelectedType}
+            onCreate={onSaveTaskType}
+          />
+        </Field>
+        <Field label="Notes (optional)">
+          <textarea ref={descRef} className="field-input" value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Add details" rows={1} style={{ resize: 'none', overflow: 'hidden', lineHeight: 1.5 }}/>
+        </Field>
       </div>
       <FormFoot
         onSave={handleSave} onCancel={onClose}
