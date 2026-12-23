@@ -5,7 +5,7 @@ import { useIsWeb } from '../hooks/useIsWeb';
 import { useKeyboardHeight } from '../hooks/useKeyboardHeight';
 import { useFirestoreSync } from '../hooks/useFirestoreSync';
 import { IS_CONFIGURED } from '../lib/firebase';
-import { listenForegroundMessages } from '../lib/messaging';
+import { isPushEnabled, listenForegroundMessages } from '../lib/messaging';
 import { savePushSummary } from '../features/profile/profileRepository';
 import { useTaskActions } from '../features/tasks/useTaskActions';
 import { useHabitActions } from '../features/habits/useHabitActions';
@@ -30,9 +30,8 @@ export function AppShell({ user }: { user: import('firebase/auth').User | null }
   useKeyboardHeight();
   const [sidebarCollapsed, setSidebarCollapsed] = useState(true);
   const [calDate, setCalDate] = useState(TODAY_KEY);
-  const [pushEnabled, setPushEnabled] = useState(
-    IS_CONFIGURED && typeof Notification !== 'undefined' && Notification.permission === 'granted',
-  );
+  const [pushEnabled, setPushEnabled] = useState(false);
+  useEffect(() => { void isPushEnabled().then(setPushEnabled, () => {}); }, []);
 
   const { refresh: refreshData } = useFirestoreSync(user);
 
@@ -96,7 +95,7 @@ export function AppShell({ user }: { user: import('firebase/auth').User | null }
   const moneyHandlers = useMoneyActions({ data, fs, activeUid, setActiveData, onComplete: maybe });
   const linkHandlers = useLinkActions({ data, fs, activeUid, setActiveData });
   const noteHandlers = useNoteActions({ data, fs, activeUid, setActiveData });
-  const profileHandlers = useProfileActions({ user, fs, onPushEnabled: () => setPushEnabled(true) });
+  const profileHandlers = useProfileActions({ user, fs, pushEnabled, onPushChange: setPushEnabled });
   const viewedNavigationUid = isPartner
     ? (store.partnerProfile.uid || store.meProfile.partnerId)
     : user?.uid;

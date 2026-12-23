@@ -15,14 +15,14 @@ export default defineConfig({
       // Registration is handled in src/pwaUpdates.ts so updateViaCache can be
       // disabled and update checks can also run when the app returns to focus.
       injectRegister: false,
-      includeAssets: ['favicon.ico', 'apple-touch-icon.png'],
+      includeAssets: ['compyle-favicon.png', 'apple-touch-icon.png'],
       injectManifest: {
         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2,webmanifest}'],
       },
       manifest: {
         name: 'compyle',
         short_name: 'compyle',
-        description: 'Her all-in-one personal companion',
+        description: 'One place for your days, notes, links, habits and money.',
         theme_color: '#f4efe4',
         background_color: '#f4efe4',
         display: 'standalone',
@@ -32,7 +32,7 @@ export default defineConfig({
         icons: [
           { src: 'pwa-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'pwa-512.png', sizes: '512x512', type: 'image/png' },
-          { src: 'pwa-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' },
+          { src: 'pwa-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
       },
     }),

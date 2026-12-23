@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import type { ComponentProps } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { ProfileSheet } from './ProfileSheet';
@@ -39,5 +39,36 @@ describe('ProfileSheet navigation customization', () => {
     renderProfile({ partnerLinked: true, viewMode: 'partner' });
 
     expect(screen.queryByText('Customize navigation')).not.toBeInTheDocument();
+  });
+});
+
+describe('ProfileSheet settings', () => {
+  const privacy = { cal: true, notes: true, links: true, habits: true, money: false };
+
+  it('lets a linked account choose what a partner can see', () => {
+    const onTogglePrivacy = vi.fn();
+    renderProfile({ partnerLinked: true, privacy, onTogglePrivacy });
+
+    expect(screen.getByRole('button', { name: 'Share Money' })).toHaveAttribute('aria-pressed', 'false');
+    fireEvent.click(screen.getByRole('button', { name: 'Share Notes' }));
+    expect(onTogglePrivacy).toHaveBeenCalledWith('notes');
+  });
+
+  it('offers only settings that do something', () => {
+    const onExport = vi.fn();
+    renderProfile({ onExport });
+
+    fireEvent.click(screen.getByRole('button', { name: /Export data/ }));
+    expect(onExport).toHaveBeenCalled();
+    expect(screen.queryByText('Appearance')).not.toBeInTheDocument();
+    expect(screen.queryByText('Privacy mode')).not.toBeInTheDocument();
+  });
+
+  it('hides personal settings while viewing a partner', () => {
+    renderProfile({ partnerLinked: true, viewMode: 'partner', privacy, onTogglePrivacy: vi.fn(), onExport: vi.fn() });
+
+    expect(screen.queryByText('Partner sharing')).not.toBeInTheDocument();
+    expect(screen.queryByText('Export data')).not.toBeInTheDocument();
+    expect(screen.queryByText(/read-only/i)).not.toBeInTheDocument();
   });
 });

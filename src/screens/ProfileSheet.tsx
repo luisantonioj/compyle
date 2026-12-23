@@ -1,5 +1,5 @@
 // compyle — Profile / Settings sheet
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import type { User } from 'firebase/auth';
 import {
   closestCenter,
@@ -22,8 +22,8 @@ import { Icons } from '../components/Icons';
 import { Sheet, Toggle } from '../components/ui/shared';
 import { IS_CONFIGURED } from '../lib/firebase';
 import { INVITE_CODE_LENGTH } from '../features/profile/profileRepository';
-import type { ViewMode } from '../types';
-import { useAppStore } from '../store/appStore';
+import type { PrivacySettings, ViewMode } from '../types';
+import { dailySummaryTime } from '../lib/messaging';
 import {
   getOrderedNavItems,
   type CustomizableTabId,
@@ -43,25 +43,29 @@ interface ProfileSheetProps {
   partnerName: string;
   user?: User | null;
   onSignOut?: () => void;
-  onEnableNotifications?: () => Promise<void>;
+  onToggleNotifications?: () => Promise<void>;
+  privacy?: PrivacySettings;
+  onTogglePrivacy?: (key: keyof PrivacySettings) => void;
+  onExport?: () => void;
   pushEnabled?: boolean;
   onCreateInvite?: () => Promise<string>;
   onAcceptInvite?: (code: string) => Promise<void>;
   onUnlink?: () => Promise<void>;
 }
 
-const STATIC_SETTINGS_ROWS = [
-  { icon: '🌙', label: 'Appearance', detail: 'Cream' },
-  { icon: '📥', label: 'Export data', detail: 'CSV / JSON' },
-  { icon: '🔒', label: 'Privacy mode', detail: 'On' },
-  { icon: '✨', label: 'About compyle', detail: 'v1.43' },
+const SHARING_ROWS: { key: keyof PrivacySettings; label: string }[] = [
+  { key: 'cal', label: 'Plan' },
+  { key: 'notes', label: 'Notes' },
+  { key: 'links', label: 'Links' },
+  { key: 'habits', label: 'Track' },
+  { key: 'money', label: 'Money' },
 ];
 
-export function ProfileSheet({ onClose, viewMode, onSwitchView, visibleTabs, onVisibleTabToggle, navOrder, onSaveNavigationPreferences, partnerLinked, partnerName, user, onSignOut, onEnableNotifications, pushEnabled, onCreateInvite, onAcceptInvite, onUnlink }: ProfileSheetProps) {
-  const flash = useAppStore((s) => s.flash);
-  const displayName = user?.displayName || user?.email?.split('@')[0] || 'yle';
+export function ProfileSheet({ onClose, viewMode, onSwitchView, visibleTabs, onVisibleTabToggle, navOrder, onSaveNavigationPreferences, partnerLinked, partnerName, user, onSignOut, onToggleNotifications, privacy, onTogglePrivacy, onExport, pushEnabled, onCreateInvite, onAcceptInvite, onUnlink }: ProfileSheetProps) {
+  const [notifLoading, setNotifLoading] = useState(false);
+  const displayName = user?.displayName || user?.email?.split('@')[0] || 'You';
   const initial = (viewMode === 'partner' ? partnerName : displayName).charAt(0).toUpperCase();
-  const email = user?.email || 'yle@compyle.app';
+  const email = user?.email || 'Sample data';
 
   const [inviteCode, setInviteCode] = useState<string | null>(null);
   const [inviteInput, setInviteInput] = useState('');
@@ -76,14 +80,12 @@ export function ProfileSheet({ onClose, viewMode, onSwitchView, visibleTabs, onV
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
   );
 
-  const notifDetail = IS_CONFIGURED
-    ? pushEnabled
-      ? 'On'
-      : typeof Notification !== 'undefined' && Notification.permission === 'denied'
-        ? 'Blocked'
-        : 'Off'
-    : 'On';
-  const notifClickable = IS_CONFIGURED && !pushEnabled && typeof Notification !== 'undefined' && Notification.permission !== 'denied';
+  const notifBlocked = typeof Notification !== 'undefined' && Notification.permission === 'denied';
+  const toggleNotifications = async () => {
+    if (!onToggleNotifications || notifLoading) return;
+    setNotifLoading(true);
+    try { await onToggleNotifications(); } finally { setNotifLoading(false); }
+  };
 
   const startNavigationEdit = () => {
     setDraftVisibleTabs(visibleTabs);
@@ -135,17 +137,17 @@ export function ProfileSheet({ onClose, viewMode, onSwitchView, visibleTabs, onV
           
           <div style={{ fontFamily: 'var(--serif)', fontSize: 30, marginBottom: 8, marginTop: 4 }}>Compyle</div>
           <div style={{ fontSize: 15, color: 'var(--ink-mute)', marginBottom: 28, lineHeight: 1.4 }}>
-            All-in-One Personal Companion. Your Life Compyler.
+            One place for your days, notes, links, habits and money.
           </div>
 
-          <div style={{ fontSize: 17, fontFamily: 'var(--serif)', fontWeight: 600, marginBottom: 10 }}>Origin Story</div>
-          <div style={{ fontSize: 14, color: 'var(--ink-soft)', lineHeight: 1.5, marginBottom: 28, textAlign: 'justify' }}>
-            Compyle was originally created as a gift to replace a scattered collection of Google Sheets with one unified application. Built with love for Yle, the platform was designed to simplify daily routines and bring all essential life-management tools into a single space.
+          <div style={{ fontSize: 17, fontFamily: 'var(--serif)', fontWeight: 600, marginBottom: 10 }}>How it started</div>
+          <div style={{ fontSize: 14, color: 'var(--ink-soft)', lineHeight: 1.5, marginBottom: 28 }}>
+            Compyle began as a gift from Luis to Yle, to replace a scattered collection of Google Sheets with one app.
           </div>
 
-          <div style={{ fontSize: 17, fontFamily: 'var(--serif)', fontWeight: 600, marginBottom: 10 }}>App Summary</div>
-          <div style={{ fontSize: 14, color: 'var(--ink-soft)', lineHeight: 1.5, textAlign: 'justify' }}>
-            Serving as your personal companion, this offline-first Progressive Web App seamlessly consolidates calendar tasks, random notes, quick links, habit tracking, budget management, and payment reminders. It also features secure couple collaboration, allowing partners to securely view and edit each other's progress while maintaining full control over their own privacy settings.
+          <div style={{ fontSize: 17, fontFamily: 'var(--serif)', fontWeight: 600, marginBottom: 10 }}>What it does</div>
+          <div style={{ fontSize: 14, color: 'var(--ink-soft)', lineHeight: 1.5 }}>
+            Plan tasks, keep notes and links, track habits, run a focus timer, and follow your accounts, bills and debts. Your data stays available offline once it has loaded. You can link one partner, who can see and edit only the tabs you share.
           </div>
         </div>
       </Sheet>
@@ -166,7 +168,7 @@ export function ProfileSheet({ onClose, viewMode, onSwitchView, visibleTabs, onV
               {viewMode === 'partner' ? partnerName : displayName}
             </div>
             <div className="mono" style={{ fontSize: 10, color: 'var(--ink-mute)', letterSpacing: '0.08em', marginTop: 2 }}>
-              {viewMode === 'partner' ? 'PARTNER · READ-ONLY' : email}
+              {viewMode === 'partner' ? 'PARTNER' : email}
             </div>
           </div>
         </div>
@@ -352,63 +354,49 @@ export function ProfileSheet({ onClose, viewMode, onSwitchView, visibleTabs, onV
           </div>
         )}
 
+        {/* what a partner can see - enforced by firestore.rules */}
+        {viewMode !== 'partner' && privacy && onTogglePrivacy && (partnerLinked || IS_CONFIGURED) && (
+          <div className="card white" style={{ padding: '14px 18px', marginBottom: 16 }}>
+            <div className="label" style={{ marginBottom: 6 }}>Partner sharing</div>
+            <div style={{ fontSize: 13, color: 'var(--ink-soft)', lineHeight: 1.45, marginBottom: 6 }}>
+              {partnerLinked
+                ? `${partnerName} can see and edit the tabs you turn on.`
+                : 'A partner you link can see and edit the tabs you turn on.'}
+            </div>
+            {SHARING_ROWS.map(({ key, label }) => (
+              <div key={key} className="row-between" style={{ padding: '8px 0' }}>
+                <span style={{ fontSize: 14 }}>{label}</span>
+                <Toggle on={privacy[key]} onToggle={() => onTogglePrivacy(key)} label={`Share ${label}`} />
+              </div>
+            ))}
+          </div>
+        )}
+
         {/* settings list */}
         <div className="card white" style={{ padding: 0, overflow: 'hidden' }}>
-          {/* Notifications row — interactive when push not yet enabled */}
-          <div
-            className="row"
-            onClick={() => flash('Feature coming soon')}
-            style={{
-              padding: '13px 18px',
-              borderBottom: '1px solid var(--hair)',
-              gap: 12,
-              cursor: 'pointer',
-              opacity: 0.4,
-            }}
-          >
-            <div style={{
-              width: 28, height: 28, borderRadius: 8, background: 'var(--cream-deep)',
-              display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 14,
-            }}>🔔</div>
-            <div style={{ flex: 1, fontSize: 15 }}>Notifications</div>
-            <div className="mono" style={{
-              fontSize: 11,
-              color: notifDetail === 'On' ? 'var(--sage)' : notifDetail === 'Blocked' ? 'var(--clay)' : 'var(--ink-mute)',
-              letterSpacing: '0.05em',
-            }}>{notifDetail}</div>
-            {Icons.chevR({ stroke: 'var(--ink-faint)' })}
-          </div>
-
-          {STATIC_SETTINGS_ROWS.map((row, i) => {
-            const isComingSoon = row.label !== 'About compyle';
-            return (
-            <div 
-              key={row.label} 
-              className="row" 
-              style={{
-                padding: '13px 18px',
-                borderBottom: i < STATIC_SETTINGS_ROWS.length - 1 ? '1px solid var(--hair)' : 'none',
-                gap: 12,
-                opacity: isComingSoon ? 0.4 : 1,
-                cursor: 'pointer'
-              }}
-              onClick={() => {
-                if (isComingSoon) {
-                  flash('Feature coming soon');
-                } else if (row.label === 'About compyle') {
-                  setShowAbout(true);
-                }
-              }}
-            >
-              <div style={{
-                width: 28, height: 28, borderRadius: 8, background: 'var(--cream-deep)',
-                display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 14,
-              }}>{row.icon}</div>
-              <div style={{ flex: 1, fontSize: 15 }}>{row.label}</div>
-              <div className="mono" style={{ fontSize: 11, color: 'var(--ink-mute)', letterSpacing: '0.05em' }}>{row.detail}</div>
-              {Icons.chevR({ stroke: 'var(--ink-faint)' })}
+          {IS_CONFIGURED && onToggleNotifications && viewMode !== 'partner' && (
+            <div className="row" style={{ padding: '13px 18px', borderBottom: '1px solid var(--hair)', gap: 12 }}>
+              <SettingsIcon>{Icons.bell()}</SettingsIcon>
+              <div style={{ flex: 1 }}>
+                <div style={{ fontSize: 15 }}>Daily summary</div>
+                <div style={{ fontSize: 12, color: 'var(--ink-soft)', marginTop: 2, lineHeight: 1.4 }}>
+                  {notifBlocked
+                    ? 'Blocked. Allow notifications in your browser settings.'
+                    : `One notification a day, around ${dailySummaryTime()}.`}
+                </div>
+              </div>
+              {!notifBlocked && (
+                <Toggle on={!!pushEnabled} onToggle={() => { void toggleNotifications(); }} label="Daily summary notification" />
+              )}
             </div>
-          )})}
+          )}
+          {onExport && viewMode !== 'partner' && (
+            <SettingsButton
+              icon={Icons.download()} label="Export data" detail="Download everything as a JSON file"
+              onClick={onExport} divider
+            />
+          )}
+          <SettingsButton icon={Icons.info()} label="About Compyle" onClick={() => setShowAbout(true)} />
         </div>
 
         {IS_CONFIGURED && onSignOut && (
@@ -425,12 +413,40 @@ export function ProfileSheet({ onClose, viewMode, onSwitchView, visibleTabs, onV
             Sign out
           </button>
         )}
-
-        <div className="mono" style={{ fontSize: 9, letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--ink-faint)', textAlign: 'center', marginTop: 18 }}>
-          made with ♥ by Luis · for yle
-        </div>
       </div>
     </Sheet>
+  );
+}
+
+function SettingsIcon({ children }: { children: ReactNode }) {
+  return (
+    <div style={{
+      width: 28, height: 28, borderRadius: 8, background: 'var(--cream-deep)', color: 'var(--ink-soft)',
+      display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
+    }}>{children}</div>
+  );
+}
+
+function SettingsButton({ icon, label, detail, onClick, divider }: {
+  icon: ReactNode; label: string; detail?: string; onClick: () => void; divider?: boolean;
+}) {
+  return (
+    <button
+      type="button"
+      className="row"
+      onClick={onClick}
+      style={{
+        width: '100%', padding: '13px 18px', gap: 12, textAlign: 'left',
+        borderBottom: divider ? '1px solid var(--hair)' : 'none',
+      }}
+    >
+      <SettingsIcon>{icon}</SettingsIcon>
+      <span style={{ flex: 1 }}>
+        <span style={{ display: 'block', fontSize: 15 }}>{label}</span>
+        {detail && <span style={{ display: 'block', fontSize: 12, color: 'var(--ink-soft)', marginTop: 2 }}>{detail}</span>}
+      </span>
+      {Icons.chevR({ stroke: 'var(--ink-faint)' })}
+    </button>
   );
 }
 

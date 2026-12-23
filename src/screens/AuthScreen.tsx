@@ -81,7 +81,7 @@ function useHeroWord() {
 }
 
 function FeaturePreview({ id }: { id: FeatureId }) {
-  if (id === 'cal') return <div className="deck-preview plan-preview"><div className="preview-week"><b>M</b><b>T</b><b>W</b><b>T</b><b>F</b><b>S</b><b>S</b></div><div className="preview-task is-done"><i />send the proposal<span>9:00</span></div><div className="preview-task"><i />make space for a walk<span>17:30</span></div><div className="preview-task"><i />check in with yle<span>20:00</span></div></div>;
+  if (id === 'cal') return <div className="deck-preview plan-preview"><div className="preview-week"><b>M</b><b>T</b><b>W</b><b>T</b><b>F</b><b>S</b><b>S</b></div><div className="preview-task is-done"><i />send the proposal<span>9:00</span></div><div className="preview-task"><i />make space for a walk<span>17:30</span></div><div className="preview-task"><i />call mom<span>20:00</span></div></div>;
   if (id === 'notes') return <div className="deck-preview notes-preview"><div className="preview-note is-featured"><span>today</span><strong>things I want to remember</strong><small>Somewhere between the ordinary and the important.</small></div><div className="preview-note"><span>ideas</span><strong>online courses</strong></div><div className="preview-note"><span>personal</span><strong>weekend plans</strong></div></div>;
   if (id === 'links') return <div className="deck-preview links-preview"><div className="preview-link"><i>↗</i><div><strong>designing a slower web</strong><small>read.cv · articles</small></div></div><div className="preview-link"><i>↗</i><div><strong>the tools I use</strong><small>nesslabs.com · resources</small></div></div><div className="preview-link"><i>↗</i><div><strong>learn something new</strong><small>youtube.com · learning</small></div></div></div>;
   if (id === 'focus') return <div className="deck-preview focus-preview"><span className="preview-timer-label">deep work</span><strong>25:00</strong><div className="preview-progress"><i /></div><small>one thing at a time</small></div>;
@@ -232,7 +232,7 @@ export function AuthScreen({ onGoogleSignIn, googleLoading = false }: AuthScreen
           <div className="auth-story-footer" aria-hidden="true">
             <span><i>{Icons.wifiOff({ size: 18 })}</i><b>Works offline</b></span>
             <span><i>{Icons.heart({ size: 17 })}</i><b>Yours or shared</b></span>
-            <span><i>{Icons.lock({ size: 18 })}</i><b>Private by default</b></span>
+            <span><i>{Icons.lock({ size: 18 })}</i><b>You choose what to share</b></span>
           </div>
         </section>
 
@@ -267,7 +267,7 @@ export function AuthScreen({ onGoogleSignIn, googleLoading = false }: AuthScreen
                 <input
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  placeholder="e.g. yle"
+                  placeholder="What should we call you?"
                   autoComplete="name"
                   className="auth-input"
                 />
@@ -310,10 +310,6 @@ export function AuthScreen({ onGoogleSignIn, googleLoading = false }: AuthScreen
             <button type="button" onClick={() => switchMode(mode === 'in' ? 'up' : 'in')}>
               {mode === 'in' ? 'Create an account' : 'Sign in'}
             </button>
-          </p>
-
-          <p className="mono auth-credit">
-            made with ♥ by Luis for yle
           </p>
           </div>
         </section>

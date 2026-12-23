@@ -207,7 +207,6 @@ export function BillForm({ bill, onSave, onDelete, onClose }: {
             <input className="field-input" type="number" min="1" max="31" value={due} onChange={(e) => setDue(e.target.value)}/>
           </Field>
         </div>
-        <div style={{ fontSize: 12, color: 'var(--ink-mute)' }}>Reminds you 3 days before due date. Auto-resets each month.</div>
       </div>
       <FormFoot
         onSave={handleSave} onCancel={onClose}
