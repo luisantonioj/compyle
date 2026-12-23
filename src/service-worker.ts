@@ -113,7 +113,6 @@ self.addEventListener('push', (event: any) => {
     (self as any).registration.showNotification(title, {
       body,
       icon:  '/pwa-192.png',
-      badge: '/pwa-192.png',
       tag:   'compyle-notification',
       data,
     })
