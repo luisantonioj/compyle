@@ -58,4 +58,12 @@ describe('HabitForm', () => {
       timesPerWeek: 4,
     }));
   });
+
+  it('keeps the position and archived state when editing a tracker', () => {
+    const onSave = vi.fn();
+    const habit = { id: 'h', name: 'Bath', categoryId: 'body-care', note: 'Daily', completedDates: ['2026-01-01'], repeating: true, sort_order: 5, archived: true };
+    render(<HabitForm habit={habit} onSave={onSave} onClose={vi.fn()} />);
+    fireEvent.click(screen.getByRole('button', { name: /save/i }));
+    expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ sort_order: 5, archived: true, completedDates: ['2026-01-01'] }));
+  });
 });

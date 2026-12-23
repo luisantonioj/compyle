@@ -85,6 +85,8 @@ export function HabitForm({
       startDate,
       repeating,
       completedDates: habit?.completedDates ?? [],
+      sort_order: habit?.sort_order,
+      archived: habit?.archived,
     };
     if (repeating) {
       saved.frequency = frequency;

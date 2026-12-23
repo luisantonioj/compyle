@@ -1,5 +1,6 @@
 import { useAppStore } from '../../store/appStore';
 import { removeLink, removeLinkCategory, upsertLink, upsertLinkCategory } from './linkRepository';
+import { restoreAt } from '../restoreAt';
 import type { DataSetter } from '../actionTypes';
 import type { LinkCategory, LinkItem, UserData } from '../../types';
 
@@ -41,10 +42,13 @@ export function useLinkActions({ data, fs, activeUid, setActiveData }: LinkActio
   };
 
   const deleteLinkCategory = (id: string) => {
+    const index = data.linkCategories.findIndex((c) => c.id === id);
+    const removed = data.linkCategories[index];
+    const removedLinks = data.links.filter((l) => l.categoryId === id);
     store.setEditing(null);
     if (fs) {
       void removeLinkCategory(activeUid, id);
-      data.links.filter((l) => l.categoryId === id).forEach((l) => void removeLink(activeUid, l.id));
+      removedLinks.forEach((l) => void removeLink(activeUid, l.id));
     } else {
       setActiveData((d) => ({
         ...d,
@@ -52,7 +56,19 @@ export function useLinkActions({ data, fs, activeUid, setActiveData }: LinkActio
         links: d.links.filter((l) => l.categoryId !== id),
       }));
     }
-    store.flash('Category deleted');
+    store.flash('Category deleted', 'Undo', () => {
+      if (removed && fs) {
+        void upsertLinkCategory(activeUid, removed);
+        removedLinks.forEach((l) => void upsertLink(activeUid, l));
+      } else if (removed) {
+        setActiveData((d) => ({
+          ...d,
+          linkCategories: restoreAt(d.linkCategories, removed, index),
+          links: [...d.links, ...removedLinks],
+        }));
+      }
+      store.setToast(null);
+    });
   };
 
   const archiveLinkCategory = (cat: LinkCategory) => {
@@ -116,13 +132,21 @@ export function useLinkActions({ data, fs, activeUid, setActiveData }: LinkActio
   };
 
   const deleteLink = (id: string) => {
+    const index = data.links.findIndex((l) => l.id === id);
+    const removed = data.links[index];
     store.setEditing(null);
     if (fs) {
       void removeLink(activeUid, id);
     } else {
       setActiveData((d) => ({ ...d, links: d.links.filter((l) => l.id !== id) }));
     }
-    store.flash('Link deleted');
+    store.flash('Link deleted', 'Undo', () => {
+      if (removed) {
+        if (fs) void upsertLink(activeUid, removed);
+        else setActiveData((d) => ({ ...d, links: restoreAt(d.links, removed, index) }));
+      }
+      store.setToast(null);
+    });
   };
 
   const archiveLink = (link: LinkItem) => {

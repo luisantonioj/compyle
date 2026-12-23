@@ -234,7 +234,7 @@ function SavingsPanel({ data, hidden, setHidden, isPartner, onEdit }: {
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ fontSize: 14, color: 'var(--ink)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{tx.label}</div>
                     <div className="mono" style={{ fontSize: 10, color: 'var(--ink-mute)', letterSpacing: '0.08em', marginTop: 2 }}>
-                      {cat ? cat.name.toUpperCase() : 'INCOME'} · {tx.time}
+                      {cat ? cat.name.toUpperCase() : isAdd ? 'INCOME' : 'UNCATEGORIZED'} · {tx.time}
                     </div>
                   </div>
                   <div className={`amount blur${hidden ? '' : ' on'}`} style={{ fontSize: 18, color: isAdd ? 'var(--moss)' : 'var(--ink)' }}>

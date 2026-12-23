@@ -29,11 +29,13 @@ export function TransactionForm({ tx, banks, onSave, onDelete, onClose }: {
     const num = parseFloat(amount);
     if (!num || !label.trim()) return;
     onSave({
+      ...tx,
       id: tx?.id ?? createId('tx'),
       bank, cat, label: label.trim(),
       amt: type === 'add' ? Math.abs(num) : -Math.abs(num),
       date: tx?.date ?? TODAY_KEY,
       time: tx?.time ?? new Date().toTimeString().slice(0, 5),
+      affects_balance: !tx?.id || !!tx.cat || tx.affects_balance,
     });
   };
 
@@ -97,7 +99,7 @@ export function AccountForm({ acct, onSave, onDelete, onClose }: {
 
   const handleSave = () => {
     if (!name.trim() || !balance) return;
-    onSave({ id: acct?.id ?? createId('b'), name: name.trim(), balance: parseFloat(balance) || 0, last4: last4 || '0000', color, categories: acct?.categories ?? [] });
+    onSave({ ...acct, id: acct?.id ?? createId('b'), name: name.trim(), balance: parseFloat(balance) || 0, last4: last4 || '0000', color, categories: acct?.categories ?? [] });
   };
 
   return (
@@ -138,7 +140,7 @@ export function CategoryForm({ cat, banks, onSave, onDelete, onClose }: {
 
   const handleSave = () => {
     if (!name.trim() || !bankId) return;
-    onSave({ id: cat?.id ?? createId('c'), bankId, name: name.trim(), balance: parseFloat(balance) || 0, color });
+    onSave({ ...cat, id: cat?.id ?? createId('c'), bankId, name: name.trim(), balance: parseFloat(balance) || 0, color });
   };
 
   return (
@@ -187,7 +189,7 @@ export function BillForm({ bill, onSave, onDelete, onClose }: {
 
   const handleSave = () => {
     if (!name.trim() || !amount) return;
-    onSave({ id: bill?.id ?? createId('p'), name: name.trim(), amount: parseFloat(amount) || 0, due: Math.min(31, Math.max(1, parseInt(due, 10) || 1)), status: bill?.status ?? 'due' });
+    onSave({ ...bill, id: bill?.id ?? createId('p'), name: name.trim(), amount: parseFloat(amount) || 0, due: Math.min(31, Math.max(1, parseInt(due, 10) || 1)), status: bill?.status ?? 'due' });
   };
 
   return (
@@ -233,6 +235,7 @@ export function DebtForm({ debt, onSave, onDelete, onClose }: {
   const handleSave = () => {
     if (!name.trim() || !total) return;
     onSave({
+      ...debt,
       id: debt?.id ?? createId('d'), name: name.trim(),
       total: parseFloat(total) || 0, paid: parseFloat(paid) || 0,
       due: due || TODAY_KEY, months: parseInt(months, 10) || 0,

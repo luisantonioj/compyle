@@ -223,8 +223,10 @@ function WebSavings({
                         <span className="tx-tag">
                           <span className="dot" style={{ background: cat.color }} />{cat.name}
                         </span>
-                      ) : (
+                      ) : isAdd ? (
                         <span className="tx-tag" style={{ background: '#dde6d4', color: 'var(--moss)' }}>Income</span>
+                      ) : (
+                        <span className="tx-tag">Uncategorized</span>
                       )}
                     </td>
                     <td className={`tx-amt ${isAdd ? 'add' : 'sub'} blur${hidden ? '' : ' on'}`}>

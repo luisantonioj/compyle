@@ -1,4 +1,4 @@
-import { doc, getDoc, onSnapshot, serverTimestamp, setDoc, writeBatch, type Unsubscribe } from 'firebase/firestore';
+import { doc, getDoc, onSnapshot, serverTimestamp, setDoc, writeBatch, type Timestamp, type Unsubscribe } from 'firebase/firestore';
 import { db } from '../../lib/firebase';
 import { rootUserDoc, topLevelDoc, userSettingsDoc } from '../../services/firebase/client';
 import type { PrivacySettings, UserProfile } from '../../types';
@@ -55,8 +55,24 @@ export function subscribeNavigationPreferences(
   );
 }
 
+// No 0/O, 1/I/L or U, so a code can be read aloud. 30^8 is about 6.6 * 10^11.
+const INVITE_ALPHABET = '23456789ABCDEFGHJKMNPQRSTVWXYZ';
+export const INVITE_CODE_LENGTH = 8;
+// Keep in step with the 24-hour limit in firestore.rules.
+const INVITE_TTL_MS = 24 * 60 * 60 * 1000;
+
+export function generateInviteCode(): string {
+  let code = '';
+  while (code.length < INVITE_CODE_LENGTH) {
+    const [byte] = crypto.getRandomValues(new Uint8Array(1));
+    // Discard the uneven tail so every character is equally likely.
+    if (byte < 240) code += INVITE_ALPHABET[byte % INVITE_ALPHABET.length];
+  }
+  return code;
+}
+
 export async function createInvite(myUid: string): Promise<string> {
-  const code = Math.random().toString(36).substring(2, 8).toUpperCase();
+  const code = generateInviteCode();
   await setDoc(topLevelDoc('partner_invites', code), { inviterId: myUid, createdAt: serverTimestamp() });
   return code;
 }
@@ -65,10 +81,14 @@ export async function acceptInvite(code: string, myUid: string): Promise<void> {
   const inviteRef = doc(db!, 'partner_invites', code.trim().toUpperCase());
   const snap = await getDoc(inviteRef);
   if (!snap.exists()) throw new Error('Invalid or expired code');
-  const { inviterId } = snap.data() as { inviterId: string };
+  const { inviterId, createdAt } = snap.data() as { inviterId: string; createdAt?: Timestamp };
+  if (!createdAt || Date.now() - createdAt.toMillis() > INVITE_TTL_MS) {
+    throw new Error('This code has expired. Ask your partner for a new one.');
+  }
   if (inviterId === myUid) throw new Error('You cannot link with yourself');
   const batch = writeBatch(db!);
-  batch.set(rootUserDoc(myUid), { partnerId: inviterId }, { merge: true });
+  // The rules read `acceptedInvite` to check that this link came from a real invite.
+  batch.set(rootUserDoc(myUid), { partnerId: inviterId, acceptedInvite: inviteRef.id }, { merge: true });
   batch.set(rootUserDoc(inviterId), { partnerId: myUid }, { merge: true });
   batch.delete(inviteRef);
   await batch.commit();

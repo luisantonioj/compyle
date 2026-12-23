@@ -21,6 +21,7 @@ import { CSS } from '@dnd-kit/utilities';
 import { Icons } from '../components/Icons';
 import { Sheet, Toggle } from '../components/ui/shared';
 import { IS_CONFIGURED } from '../lib/firebase';
+import { INVITE_CODE_LENGTH } from '../features/profile/profileRepository';
 import type { ViewMode } from '../types';
 import { useAppStore } from '../store/appStore';
 import {
@@ -327,14 +328,14 @@ export function ProfileSheet({ onClose, viewMode, onSwitchView, visibleTabs, onV
               <div style={{ display: 'flex', gap: 8 }}>
                 <input
                   style={{ flex: 1, fontSize: 16, letterSpacing: '0.2em', textTransform: 'uppercase', padding: '8px 12px', borderRadius: 10, border: '1.5px solid var(--hair-strong)', background: 'var(--cream)', fontFamily: 'var(--mono)', outline: 'none' }}
-                  placeholder="ABC123"
-                  maxLength={6}
+                  placeholder="ABCD2345"
+                  maxLength={INVITE_CODE_LENGTH}
                   value={inviteInput}
                   onChange={(e) => { setInviteInput(e.target.value.toUpperCase()); setLinkError(''); }}
                 />
                 <button
-                  style={{ fontFamily: 'var(--mono)', fontSize: 11, letterSpacing: '0.1em', padding: '8px 16px', borderRadius: 10, background: 'var(--ink)', color: 'var(--cream)', border: 'none', cursor: 'pointer', opacity: (linkLoading || inviteInput.length < 6) ? 0.4 : 1 }}
-                  disabled={linkLoading || inviteInput.length < 6}
+                  style={{ fontFamily: 'var(--mono)', fontSize: 11, letterSpacing: '0.1em', padding: '8px 16px', borderRadius: 10, background: 'var(--ink)', color: 'var(--cream)', border: 'none', cursor: 'pointer', opacity: (linkLoading || inviteInput.trim().length < INVITE_CODE_LENGTH) ? 0.4 : 1 }}
+                  disabled={linkLoading || inviteInput.trim().length < INVITE_CODE_LENGTH}
                   onClick={async () => {
                     if (!onAcceptInvite) return;
                     setLinkLoading(true); setLinkError('');

@@ -136,6 +136,8 @@ Firestore transaction saves/deletes use batched writes through `moneyRepository.
 
 Partner linking is stored on user profile documents through `partnerId`.
 
+Linking needs a valid invite. `partner_invites/{code}` holds the inviter's uid, expires after 24 hours, can be fetched by code, and can never be listed. Accepting is a single batch that writes `partnerId` and `acceptedInvite` on the acceptor's profile, sets the inviter's `partnerId`, and deletes the invite. `firestore.rules` checks all four parts together.
+
 Privacy settings are stored at:
 
 ```text

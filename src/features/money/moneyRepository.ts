@@ -1,23 +1,23 @@
 import { deleteDoc, setDoc, writeBatch } from 'firebase/firestore';
-import { userDoc } from '../../services/firebase/client';
+import { stripUndefined, userDoc } from '../../services/firebase/client';
 import type { BankAccount, Bill, Category, Debt, Transaction } from '../../types';
 import { db } from '../../lib/firebase';
 import { trackFirestoreWrite } from '../../services/firebase/syncTracker';
 
 export const upsertBank = (uid: string, bank: BankAccount) =>
-  trackFirestoreWrite(setDoc(userDoc(uid, 'bank_accounts', bank.id), bank));
+  trackFirestoreWrite(setDoc(userDoc(uid, 'bank_accounts', bank.id), stripUndefined(bank)));
 
 export const removeBank = (uid: string, id: string) =>
   trackFirestoreWrite(deleteDoc(userDoc(uid, 'bank_accounts', id)));
 
 export async function upsertBanksBatch(uid: string, banks: BankAccount[]): Promise<void> {
   const batch = writeBatch(db!);
-  banks.forEach((bank) => batch.set(userDoc(uid, 'bank_accounts', bank.id), bank));
+  banks.forEach((bank) => batch.set(userDoc(uid, 'bank_accounts', bank.id), stripUndefined(bank)));
   await trackFirestoreWrite(batch.commit());
 }
 
 export const upsertTx = (uid: string, tx: Transaction) =>
-  trackFirestoreWrite(setDoc(userDoc(uid, 'transactions', tx.id), tx));
+  trackFirestoreWrite(setDoc(userDoc(uid, 'transactions', tx.id), stripUndefined(tx)));
 
 export const removeTx = (uid: string, id: string) =>
   trackFirestoreWrite(deleteDoc(userDoc(uid, 'transactions', id)));
@@ -28,8 +28,8 @@ export async function saveTxWithBanksBatch(
   banks: BankAccount[],
 ): Promise<void> {
   const batch = writeBatch(db!);
-  batch.set(userDoc(uid, 'transactions', tx.id), tx);
-  banks.forEach((bank) => batch.set(userDoc(uid, 'bank_accounts', bank.id), bank));
+  batch.set(userDoc(uid, 'transactions', tx.id), stripUndefined(tx));
+  banks.forEach((bank) => batch.set(userDoc(uid, 'bank_accounts', bank.id), stripUndefined(bank)));
   await trackFirestoreWrite(batch.commit());
 }
 
@@ -40,18 +40,18 @@ export async function removeTxWithBanksBatch(
 ): Promise<void> {
   const batch = writeBatch(db!);
   batch.delete(userDoc(uid, 'transactions', txId));
-  banks.forEach((bank) => batch.set(userDoc(uid, 'bank_accounts', bank.id), bank));
+  banks.forEach((bank) => batch.set(userDoc(uid, 'bank_accounts', bank.id), stripUndefined(bank)));
   await trackFirestoreWrite(batch.commit());
 }
 
 export const upsertBill = (uid: string, bill: Bill) =>
-  trackFirestoreWrite(setDoc(userDoc(uid, 'recurring_payments', bill.id), bill));
+  trackFirestoreWrite(setDoc(userDoc(uid, 'recurring_payments', bill.id), stripUndefined(bill)));
 
 export const removeBill = (uid: string, id: string) =>
   trackFirestoreWrite(deleteDoc(userDoc(uid, 'recurring_payments', id)));
 
 export const upsertDebt = (uid: string, debt: Debt) =>
-  trackFirestoreWrite(setDoc(userDoc(uid, 'pending_payments', debt.id), debt));
+  trackFirestoreWrite(setDoc(userDoc(uid, 'pending_payments', debt.id), stripUndefined(debt)));
 
 export const removeDebt = (uid: string, id: string) =>
   trackFirestoreWrite(deleteDoc(userDoc(uid, 'pending_payments', id)));
@@ -78,6 +78,7 @@ export function normalizeTransactionDoc(data: Record<string, unknown>): Transact
     amt: asNumber(data.amt),
     date: typeof data.date === 'string' ? data.date : '',
     time: typeof data.time === 'string' ? data.time : '',
+    affects_balance: data.affects_balance === true ? true : undefined,
   };
 }
 

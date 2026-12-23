@@ -1,15 +1,17 @@
 import { useAppStore } from '../../store/appStore';
 import { removeNote, upsertNote } from './noteRepository';
+import { restoreAt } from '../restoreAt';
 import type { DataSetter } from '../actionTypes';
-import type { Note } from '../../types';
+import type { Note, UserData } from '../../types';
 
 interface NoteActionOptions {
+  data: UserData;
   fs: boolean;
   activeUid: string;
   setActiveData: DataSetter;
 }
 
-export function useNoteActions({ fs, activeUid, setActiveData }: NoteActionOptions) {
+export function useNoteActions({ data, fs, activeUid, setActiveData }: NoteActionOptions) {
   const store = useAppStore();
 
   const reorderNotes = (reorderedNotes: Note[]) => {
@@ -52,13 +54,21 @@ export function useNoteActions({ fs, activeUid, setActiveData }: NoteActionOptio
   };
 
   const deleteNote = (id: string) => {
+    const index = data.notes.findIndex((n) => n.id === id);
+    const removed = data.notes[index];
     store.setEditing(null);
     if (fs) {
       void removeNote(activeUid, id);
     } else {
       setActiveData((d) => ({ ...d, notes: d.notes.filter((n) => n.id !== id) }));
     }
-    store.flash('Note deleted');
+    store.flash('Note deleted', 'Undo', () => {
+      if (removed) {
+        if (fs) void upsertNote(activeUid, removed);
+        else setActiveData((d) => ({ ...d, notes: restoreAt(d.notes, removed, index) }));
+      }
+      store.setToast(null);
+    });
   };
 
   const archiveNote = (note: Note) => {

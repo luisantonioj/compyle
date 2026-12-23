@@ -27,19 +27,38 @@ service cloud.firestore {
       return d == null ? true : d.data.get(key, true) == true;
     }
 
+    // Accepting an invite is one batch: the acceptor records the code and the inviter
+    // on their own profile, points the inviter back at themselves, and deletes the code.
+    // Checking all of it here means nobody can link to an account that did not invite them.
+    function acceptsInviteFrom(uid) {
+      let me = getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+      let invitePath = /databases/$(database)/documents/partner_invites/$(me.acceptedInvite);
+      let invite = get(invitePath).data;
+      return me.partnerId == uid
+        && invite.inviterId == uid
+        && inviteIsFresh(invite)
+        && !existsAfter(invitePath);
+    }
+
+    function inviteIsFresh(invite) {
+      return request.time < invite.createdAt + duration.value(24, 'h');
+    }
+
     // ── User profile ──────────────────────────────────────────────────────
     // Partners may read the profile (display name, avatar) but never write it.
     match /users/{uid} {
       allow read:   if isOwner(uid) || isLinkedPartner(uid);
       allow write:  if isOwner(uid);
       // Cross-user partnerId writes for linking and unlinking:
-      // Link:   acceptor sets inviter's partnerId to their own UID (inviter had no partner)
+      // Link:   acceptor sets inviter's partnerId to their own UID (inviter had no
+      //         partner), and only with an unexpired invite from that inviter
       // Unlink: linked partner clears the other's partnerId back to null
       allow update: if isSignedIn()
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['partnerId'])
         && (
           (resource.data.get('partnerId', null) == null
-           && request.resource.data.partnerId == request.auth.uid)
+           && request.resource.data.partnerId == request.auth.uid
+           && acceptsInviteFrom(uid))
           || (resource.data.get('partnerId', null) == request.auth.uid
               && request.resource.data.get('partnerId', null) == null)
         );
@@ -166,12 +185,19 @@ service cloud.firestore {
     }
 
     // ── Partner invites ───────────────────────────────────────────────────
-    // Document ID is a random 6-char code; inviterId is stored as a field.
-    // Any signed-in user can read (to accept) and delete (acceptor cleans up).
+    // Document ID is a random code; inviterId is stored as a field. Whoever knows the
+    // code can get it, but codes can never be listed. Only the inviter, or the person
+    // accepting in the same batch, can delete one.
     match /partner_invites/{code} {
-      allow read:   if isSignedIn();
-      allow create: if isSignedIn() && request.resource.data.inviterId == request.auth.uid;
-      allow delete: if isSignedIn();
+      allow get:    if isSignedIn();
+      allow list:   if false;
+      allow create: if isSignedIn()
+        && request.resource.data.keys().hasOnly(['inviterId', 'createdAt'])
+        && request.resource.data.inviterId == request.auth.uid
+        && request.resource.data.createdAt == request.time;
+      allow delete: if isSignedIn()
+        && (resource.data.inviterId == request.auth.uid
+          || getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.partnerId == resource.data.inviterId);
     }
 
   }

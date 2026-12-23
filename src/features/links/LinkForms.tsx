@@ -17,7 +17,7 @@ export function LinkCategoryForm({ cat, onSave, onDelete, onArchive, archiveLabe
 
   const handleSave = () => {
     if (!name.trim()) return;
-    onSave({ id: cat?.id ?? createId('lc'), name: name.trim(), color, sort_order: cat?.sort_order });
+    onSave({ ...cat, id: cat?.id ?? createId('lc'), name: name.trim(), color });
   };
 
   return (
@@ -91,6 +91,7 @@ export function LinkItemForm({ link, categoryId, onSave, onDelete, onArchive, ar
     if (!title.trim() || !url.trim()) return;
     const normalizedUrl = url.trim().match(/^https?:\/\//) ? url.trim() : 'https://' + url.trim();
     onSave({
+      ...link,
       id: link?.id ?? createId('li'),
       categoryId: link?.categoryId ?? categoryId,
       title: title.trim(),

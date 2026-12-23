@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { normalizePrivacyDoc, normalizeUserProfile } from './profileRepository';
+import { generateInviteCode, normalizePrivacyDoc, normalizeUserProfile } from './profileRepository';
 
 describe('profile repository normalization', () => {
   it('maps missing privacy keys to visible and false keys to hidden', () => {
@@ -20,5 +20,11 @@ describe('profile repository normalization', () => {
       partnerId: null,
       initial: undefined,
     });
+  });
+
+  it('generates eight-character invite codes without lookalike characters', () => {
+    const codes = Array.from({ length: 200 }, generateInviteCode);
+    codes.forEach((code) => expect(code).toMatch(/^[2-9A-HJKMNP-TV-Z]{8}$/));
+    expect(new Set(codes).size).toBe(200);
   });
 });

@@ -9,7 +9,7 @@
     "build": "tsc && vite build",
     "test": "vitest run",
     "test:watch": "vitest",
-    "rules:test": "firebase emulators:exec --only firestore \"vitest run tests/firestore.rules.test.ts\"",
+    "rules:test": "firebase emulators:exec --only firestore \"vitest run --config vitest.rules.config.ts\"",
     "lint": "eslint .",
     "preview": "vite preview",
     "emulator": "firebase emulators:start --import=./emulator-data --export-on-exit=./emulator-data"

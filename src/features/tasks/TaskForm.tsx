@@ -2,6 +2,7 @@
 import { FormSheet, FormHead, FormFoot, Field, TaskTypePicker, TASK_CATEGORIES } from '../../components/forms/FormPrimitives';
 import { TODAY_KEY } from '../../lib/seed';
 import { createId } from '../../lib/ids';
+import { toStoredTask } from './taskInstance';
 import type { Task, TaskType } from '../../types';
 
 export function TaskForm({ task, dateKey, taskTypes = [], onSave, onSaveTaskType = () => {}, onDelete, onClose }: {
@@ -41,6 +42,7 @@ export function TaskForm({ task, dateKey, taskTypes = [], onSave, onSaveTaskType
   const handleSave = () => {
     if (!title.trim()) return;
     onSave({
+      ...(task ? toStoredTask(task) : {}),
       id: task?.id ?? createId('t'),
       title: title.trim(),
       emoji: selectedType.emoji,

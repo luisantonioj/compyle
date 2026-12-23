@@ -61,4 +61,17 @@ describe('money domain', () => {
     expect(next[0].balance).toBe(1125);
     expect(next[0].categories?.[0].balance).toBe(425);
   });
+
+  it('applies and reverses entries without a category', () => {
+    const spend = tx({ cat: '', amt: -250, affects_balance: true });
+    const saved = applySavedTransaction(banks, spend);
+
+    expect(saved[0].balance).toBe(750);
+    expect(saved[0].categories).toEqual(banks[0].categories);
+    expect(applyDeletedTransaction(saved, spend)[0].balance).toBe(1000);
+  });
+
+  it('does not reverse older entries that never changed the balance', () => {
+    expect(applyDeletedTransaction(banks, tx({ cat: '', amt: -250 }))[0].balance).toBe(1000);
+  });
 });
