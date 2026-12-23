@@ -101,6 +101,11 @@ export const Icons = {
       <circle cx="12" cy="12" r="8.5" /><path d="M12 11.5v4.5M12 8v.01" />
     </svg>
   ),
+  close: ({ size = 16, stroke = 'currentColor' }: IconProps = {}) => (
+    <svg width={size} height={size} viewBox="0 0 16 16" fill="none" stroke={stroke} strokeWidth="1.6" strokeLinecap="round" aria-hidden="true">
+      <path d="m4 4 8 8M12 4l-8 8" />
+    </svg>
+  ),
   archive: ({ size = 14, stroke = 'currentColor' }: IconProps = {}) => (
     <svg width={size} height={size} viewBox="0 0 14 14" fill="none">
       <rect x="1" y="2" width="12" height="2.5" rx="0.7" stroke={stroke} strokeWidth="1.4" strokeLinejoin="round"/>

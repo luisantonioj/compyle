@@ -4,6 +4,7 @@ import App from './App';
 import './styles/globals.css';
 import './styles/forms.css';
 import './styles/web.css';
+import './styles/system.css';
 import { registerAppServiceWorker } from './pwaUpdates';
 
 registerAppServiceWorker();

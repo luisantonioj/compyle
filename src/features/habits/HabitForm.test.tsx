@@ -8,7 +8,7 @@ describe('HabitForm', () => {
     const onSaveCategory = vi.fn();
     render(<HabitForm onSave={onSave} onSaveCategory={onSaveCategory} onClose={vi.fn()} />);
 
-    fireEvent.change(screen.getByLabelText('Category'), { target: { value: '__add_new__' } });
+    fireEvent.change(screen.getByRole('combobox', { name: 'Category' }), { target: { value: '__add_new__' } });
     fireEvent.change(screen.getByLabelText('New category name'), { target: { value: 'Mind Care' } });
     fireEvent.click(screen.getByRole('button', { name: 'Add' }));
     fireEvent.change(screen.getByPlaceholderText('e.g. Floss, Gym, Read'), { target: { value: 'Meditate' } });

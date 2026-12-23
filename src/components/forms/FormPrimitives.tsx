@@ -1,8 +1,10 @@
 // compyle — reusable form building blocks
-import React, { useEffect, useRef, useState } from 'react';
+import React, { createContext, isValidElement, useContext, useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ChromePicker } from 'react-color';
 import { Icons } from '../Icons';
+import { useDialog } from '../../hooks/useDialog';
+import { TaskTypeIcon } from '../../features/tasks/TaskTypeIcon';
 import { createId } from '../../lib/ids';
 import type { TaskType } from '../../types';
 
@@ -17,24 +19,31 @@ export const CAT_COLORS = ['#8f1d2b','#c04059','#c08838','#9a6f48','#4a5c3f','#8
 export const BANK_COLORS = ['#1b3a6e','#0066cc','#00d68f','#8f1d2b','#4a5c3f','#9e3a4d','#0a3d62','#5e131c','#c08838','#15130f'];
 
 // ─── FormSheet wrapper ───
+const SheetTitleId = createContext<string | undefined>(undefined);
+
 export function FormSheet({ children, onClose, className }: { children: React.ReactNode; onClose: () => void; className?: string }) {
+  const titleId = useId();
+  const ref = useDialog<HTMLDivElement>(onClose);
   return (
-    <>
+    <SheetTitleId.Provider value={titleId}>
       <div className="sheet-backdrop" onClick={onClose} />
-      <div className={`form-sheet ${className || ''}`}>{children}</div>
-    </>
+      <div ref={ref} className={`form-sheet ${className || ''}`} role="dialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1}>
+        {children}
+      </div>
+    </SheetTitleId.Provider>
   );
 }
 
 // ─── FormHead ───
-export function FormHead({ kicker, title, accent, onClose }: { kicker: string; title: string; accent?: string; onClose: () => void }) {
+export function FormHead({ kicker, title, accent, onClose }: { kicker?: string; title: string; accent?: string; onClose: () => void }) {
+  const titleId = useContext(SheetTitleId);
   return (
     <div className="form-head">
       <div>
-        <div className="kicker">{kicker}</div>
-        <h2>{title}{accent && <em> {accent}</em>}</h2>
+        {kicker && <div className="kicker">{kicker}</div>}
+        <h2 id={titleId}>{title}{accent && <em> {accent}</em>}</h2>
       </div>
-      <button className="close" onClick={onClose}>×</button>
+      <button type="button" className="close" onClick={onClose} aria-label="Close">{Icons.close()}</button>
     </div>
   );
 }
@@ -47,7 +56,7 @@ export function FormFoot({ onSave, onCancel, onDelete, onArchive, archiveLabel =
 }) {
   return (
     <div className="form-foot">
-      {onDelete && <button className="del" onClick={onDelete} title="Delete">🗑</button>}
+      {onDelete && <button className="del" onClick={onDelete} title="Delete" aria-label="Delete">{Icons.trash({ size: 18 })}</button>}
       {onArchive && (
         <button className="arch" onClick={onArchive} title={archiveLabel}>
           {archiveLabel === 'Restore' ? Icons.restore({ stroke: 'currentColor' }) : Icons.archive({ stroke: 'currentColor' })}
@@ -61,15 +70,35 @@ export function FormFoot({ onSave, onCancel, onDelete, onArchive, archiveLabel =
 
 // ─── Field ───
 export function Field({ label, children }: { label: string; children: React.ReactNode }) {
+  const id = useId();
+  // One plain control gets a real label. A picker made of several is a named group.
+  if (isValidElement<{ id?: string }>(children) && typeof children.type === 'string' && /^(input|select|textarea)$/.test(children.type)) {
+    const controlId = children.props.id ?? id;
+    return (
+      <div className="field">
+        <label className="field-label" htmlFor={controlId}>{label}</label>
+        {React.cloneElement(children, { id: controlId })}
+      </div>
+    );
+  }
   return (
-    <div className="field">
-      <label className="field-label">{label}</label>
+    <div className="field" role="group" aria-labelledby={id}>
+      <span className="field-label" id={id}>{label}</span>
       {children}
     </div>
   );
 }
 
 const EMOJI_CHOICES = ['✨', '💼', '📚', '💡', '🛒', '🏥', '✈️', '🎯', '💬', '🧾', '🎂', '🏡'];
+
+function CustomTypeDialog({ onClose, children }: { onClose: () => void; children: React.ReactNode }) {
+  const ref = useDialog<HTMLElement>(onClose);
+  return (
+    <section ref={ref} className="task-type-dialog ui" role="dialog" aria-modal="true" aria-labelledby="task-type-title" tabIndex={-1}>
+      {children}
+    </section>
+  );
+}
 
 // ─── TaskTypePicker ───
 export function TaskTypePicker({ value, customTypes, onChange, onCreate }: {
@@ -127,26 +156,23 @@ export function TaskTypePicker({ value, customTypes, onChange, onCreate }: {
             onClick={() => onChange(type)}
             aria-label={type.label}
             aria-pressed={value === type.id}>
-            <span className="emoji-cat-glyph">{type.emoji || '–'}</span>
+            {type.emoji && <span className="emoji-cat-glyph"><TaskTypeIcon emoji={type.emoji} /></span>}
             <span className="emoji-cat-label">{type.label}</span>
           </button>
         ))}
-        <button type="button" className="emoji-cat custom" onClick={() => setCustomOpen(true)} aria-label="Custom">
-          <span className="emoji-cat-glyph">＋</span>
-          <span className="emoji-cat-label">Custom</span>
+        <button type="button" className="emoji-cat custom" onClick={() => setCustomOpen(true)}>
+          <span className="emoji-cat-glyph">{Icons.plus({ size: 14, stroke: 'currentColor' })}</span>
+          <span className="emoji-cat-label">New type</span>
         </button>
       </div>
       {customOpen && createPortal((
         <>
           <div className="task-type-backdrop" onClick={() => setCustomOpen(false)} />
-          <section className="task-type-dialog" role="dialog" aria-modal="true" aria-labelledby="task-type-title">
+          <CustomTypeDialog onClose={() => setCustomOpen(false)}>
             <div className="task-type-dialog-handle" />
             <div className="task-type-dialog-head">
-              <div>
-                <div className="kicker">Reusable task type</div>
-                <h3 id="task-type-title">Make it yours</h3>
-              </div>
-              <button type="button" className="close" onClick={() => setCustomOpen(false)} aria-label="Close custom task type">×</button>
+              <h3 id="task-type-title">New task type</h3>
+              <button type="button" className="close" onClick={() => setCustomOpen(false)} aria-label="Close custom task type">{Icons.close()}</button>
             </div>
             <div className="task-type-dialog-body">
               <div className="field">
@@ -176,7 +202,7 @@ export function TaskTypePicker({ value, customTypes, onChange, onCreate }: {
               <button type="button" className="cancel" onClick={() => setCustomOpen(false)}>Cancel</button>
               <button type="button" className="save" onClick={saveCustomType} disabled={!label.trim()}>Save type</button>
             </div>
-          </section>
+          </CustomTypeDialog>
         </>
       ), document.body)}
     </>
