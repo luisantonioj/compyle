@@ -12,7 +12,7 @@ Compyle is a personal life-management Progressive Web App for calendar tasks, ha
 - Saved links organized by category.
 - Focus timer with configurable sessions.
 - Partner linking, partner view, and per-feature privacy toggles.
-- Web Push notification support through a Vercel cron endpoint.
+- One daily summary notification through a Vercel cron endpoint.
 - PWA install/offline support through a custom service worker.
 
 ## Tech Stack
@@ -80,10 +80,11 @@ VITE_FIREBASE_MESSAGING_SENDER_ID=
 VITE_FIREBASE_APP_ID=
 ```
 
-Push notification variable:
+Web Push key pair, from `npx web-push generate-vapid-keys`. The client and the cron both read the public key, and only the cron reads the private one:
 
 ```bash
-VITE_FCM_VAPID_KEY=
+VITE_VAPID_PUBLIC_KEY=
+VAPID_PRIVATE_KEY=
 ```
 
 Vercel cron and server-only Firebase variables:
@@ -101,7 +102,7 @@ Local emulator flag:
 VITE_USE_EMULATOR=false
 ```
 
-Important: only variables prefixed with `VITE_` are exposed to the browser bundle. Keep `FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY`, and `CRON_SECRET` server-only.
+Important: only variables prefixed with `VITE_` are exposed to the browser bundle. Keep `VAPID_PRIVATE_KEY`, `FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY`, and `CRON_SECRET` server-only.
 
 ## Firebase Setup
 
@@ -110,7 +111,7 @@ Important: only variables prefixed with `VITE_` are exposed to the browser bundl
 3. Enable Firestore.
 4. Add a Web app in Firebase Project Settings.
 5. Copy the web app config values into `.env.local`.
-6. Add a Web Push certificate and copy the public VAPID key to `VITE_FCM_VAPID_KEY`.
+6. Run `npx web-push generate-vapid-keys` and set `VITE_VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY`.
 7. Deploy Firestore rules:
 
 ```bash
@@ -287,7 +288,7 @@ Firebase config is missing:
 
 Push notifications do not send:
 
-- Confirm `VITE_FCM_VAPID_KEY` is set for the client.
+- Confirm `VITE_VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY` are set in Vercel, and are from the same key pair.
 - Confirm `CRON_SECRET` and Firebase service-account variables are set in Vercel.
 - Confirm `/device_tokens/{uid}` documents are being written by the client.
 
