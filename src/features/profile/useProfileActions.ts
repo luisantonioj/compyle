@@ -8,17 +8,19 @@ import {
   savePrivacy,
   unlinkPartner,
 } from './profileRepository';
-import { enablePushNotifications } from '../../lib/messaging';
+import { disablePushNotifications, enablePushNotifications } from '../../lib/messaging';
+import { downloadExport } from './exportData';
 import type { PrivacySettings } from '../../types';
 import type { NavOrderSettings, VisibleTabSettings } from '../../lib/navigation';
 
 interface ProfileActionOptions {
   user: User | null;
   fs: boolean;
-  onPushEnabled: () => void;
+  pushEnabled: boolean;
+  onPushChange: (enabled: boolean) => void;
 }
 
-export function useProfileActions({ user, fs, onPushEnabled }: ProfileActionOptions) {
+export function useProfileActions({ user, fs, pushEnabled, onPushChange }: ProfileActionOptions) {
   const store = useAppStore();
 
   const handleSignOut = async () => {
@@ -26,15 +28,28 @@ export function useProfileActions({ user, fs, onPushEnabled }: ProfileActionOpti
     store.setProfileOpen(false);
   };
 
-  const handleEnableNotifications = async () => {
+  const handleToggleNotifications = async () => {
     if (!user) return;
+    if (pushEnabled) {
+      const ok = await disablePushNotifications(user.uid);
+      if (ok) onPushChange(false);
+      store.flash(ok ? 'Daily summary turned off' : 'Could not turn off notifications. Try again.');
+      return;
+    }
     const ok = await enablePushNotifications(user.uid);
     if (ok) {
-      onPushEnabled();
-      store.flash('Notifications enabled');
+      onPushChange(true);
+      store.flash('Daily summary turned on');
     } else if (typeof Notification !== 'undefined' && Notification.permission === 'denied') {
-      store.flash('Notifications blocked - enable in browser settings');
+      store.flash('Notifications are blocked. Allow them in your browser settings.');
+    } else {
+      store.flash('Notifications are not available on this device.');
     }
+  };
+
+  const exportData = () => {
+    downloadExport(store.yleData);
+    store.flash('Export downloaded');
   };
 
   const togglePrivacy = (key: keyof PrivacySettings) => {
@@ -75,7 +90,8 @@ export function useProfileActions({ user, fs, onPushEnabled }: ProfileActionOpti
 
   return {
     handleSignOut,
-    handleEnableNotifications,
+    handleToggleNotifications,
+    exportData,
     togglePrivacy,
     saveNavigationPreferences,
     createPartnerInvite,

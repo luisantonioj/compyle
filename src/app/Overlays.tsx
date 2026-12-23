@@ -79,7 +79,10 @@ export function Overlays({
           partnerName={partnerName}
           user={user}
           onSignOut={profileHandlers.handleSignOut}
-          onEnableNotifications={profileHandlers.handleEnableNotifications}
+          onToggleNotifications={profileHandlers.handleToggleNotifications}
+          privacy={store.yleData.privacy}
+          onTogglePrivacy={profileHandlers.togglePrivacy}
+          onExport={profileHandlers.exportData}
           pushEnabled={pushEnabled}
           onCreateInvite={profileHandlers.createPartnerInvite}
           onAcceptInvite={profileHandlers.acceptPartnerInvite}

@@ -12,6 +12,7 @@ import type {
   LinkCategory,
   LinkItem,
   Note,
+  PrivacySettings,
   TabId,
   Task,
   TaskType,
@@ -94,7 +95,9 @@ export interface NoteHandlers {
 
 export interface ProfileHandlers {
   handleSignOut: () => Promise<void>;
-  handleEnableNotifications: () => Promise<void>;
+  handleToggleNotifications: () => Promise<void>;
+  exportData: () => void;
+  togglePrivacy: (key: keyof PrivacySettings) => void;
   saveNavigationPreferences: (visibleTabs: VisibleTabSettings, navOrder: NavOrderSettings) => void;
   createPartnerInvite?: () => Promise<string>;
   acceptPartnerInvite?: (code: string) => Promise<void>;

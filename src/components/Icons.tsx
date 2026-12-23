@@ -91,6 +91,16 @@ export const Icons = {
       <path d="M5.5 12a1.5 1.5 0 003 0" stroke={stroke} strokeWidth="1.3" strokeLinecap="round"/>
     </svg>
   ),
+  download: ({ size = 16, stroke = 'currentColor' }: IconProps = {}) => (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={stroke} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14" />
+    </svg>
+  ),
+  info: ({ size = 16, stroke = 'currentColor' }: IconProps = {}) => (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={stroke} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="8.5" /><path d="M12 11.5v4.5M12 8v.01" />
+    </svg>
+  ),
   archive: ({ size = 14, stroke = 'currentColor' }: IconProps = {}) => (
     <svg width={size} height={size} viewBox="0 0 14 14" fill="none">
       <rect x="1" y="2" width="12" height="2.5" rx="0.7" stroke={stroke} strokeWidth="1.4" strokeLinejoin="round"/>
