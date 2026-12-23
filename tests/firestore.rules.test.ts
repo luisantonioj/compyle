@@ -164,8 +164,9 @@ describe('partner linking', () => {
 
   it('lets either partner unlink', async () => {
     await testEnv.withSecurityRulesDisabled(async (context) => {
-      await setDoc(doc(context.firestore(), 'users/inviter'), { partnerId: 'acceptor' });
-      await setDoc(doc(context.firestore(), 'users/acceptor'), { partnerId: 'inviter' });
+      const db = context.firestore();
+      await setDoc(doc(db, 'users/inviter'), { partnerId: 'acceptor' });
+      await setDoc(doc(db, 'users/acceptor'), { partnerId: 'inviter' });
     });
     const db = as('acceptor');
     const batch = writeBatch(db);
