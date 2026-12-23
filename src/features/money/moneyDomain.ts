@@ -22,16 +22,20 @@ export function applyTransactionDelta(
   });
 }
 
+/** Whether this entry's amount is part of its account's balance. */
+const countsTowardBalance = (tx?: Transaction): tx is Transaction =>
+  !!tx?.bank && (!!tx.cat || tx.affects_balance === true);
+
 export function applySavedTransaction(
   banks: BankAccount[],
   tx: Transaction,
   existing?: Transaction,
 ): BankAccount[] {
   let next = banks;
-  if (existing?.bank && existing.cat) {
+  if (countsTowardBalance(existing)) {
     next = applyTransactionDelta(next, existing.bank, existing.cat, -existing.amt);
   }
-  if (tx.bank && tx.cat) {
+  if (countsTowardBalance(tx)) {
     next = applyTransactionDelta(next, tx.bank, tx.cat, tx.amt);
   }
   return next;
@@ -41,6 +45,6 @@ export function applyDeletedTransaction(
   banks: BankAccount[],
   removed?: Transaction,
 ): BankAccount[] {
-  if (!removed?.bank || !removed.cat) return banks;
+  if (!countsTowardBalance(removed)) return banks;
   return applyTransactionDelta(banks, removed.bank, removed.cat, -removed.amt);
 }

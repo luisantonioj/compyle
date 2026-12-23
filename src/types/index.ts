@@ -75,6 +75,9 @@ export interface Transaction {
   amt: number;
   date: string; // "YYYY-MM-DD"
   time: string; // "HH:MM"
+  // Set on entries whose amount was applied to the account balance. Older entries
+  // without a category never were, so they must not be reversed on edit/delete.
+  affects_balance?: boolean;
 }
 
 export interface Bill {
